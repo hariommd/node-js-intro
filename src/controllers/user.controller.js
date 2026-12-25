@@ -1,6 +1,7 @@
 const User = require("../models/user.model");
+const Session = require("../models/session.model");
 
-const ALLOWED_FIELDS = ["name", "email", "age", "role"];
+const ALLOWED_FIELDS = ["name", "email", "age", "password", "role"];
 
 const pickUserFields = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -22,6 +23,10 @@ const createUser = async (req, res, next) => {
     const userData = pickUserFields(req.body);
     if (!userData) {
       return res.status(400).json({ message: "Request body must be a JSON object" });
+    }
+
+    if (userData.password !== undefined && typeof userData.password !== "string") {
+      return res.status(400).json({ message: "Password must be a string" });
     }
 
     const user = await User.create(userData);
@@ -68,17 +73,27 @@ const updateUser = async (req, res, next) => {
     const updates = pickUserFields(req.body);
     if (!updates || Object.keys(updates).length === 0) {
       return res.status(400).json({
-        message: "Provide at least one valid field to update (name, email, age, role)",
+        message:
+          "Provide at least one valid field to update (name, email, age, password, role)",
       });
     }
 
-    const user = await User.findByIdAndUpdate(req.params.id, updates, {
-      returnDocument: "after",
-      runValidators: true,
-    });
+    if (updates.password !== undefined && typeof updates.password !== "string") {
+      return res.status(400).json({ message: "Password must be a string" });
+    }
+
+    const user = await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
+    }
+
+    const passwordUpdated = updates.password !== undefined;
+    Object.assign(user, updates);
+    await user.save();
+
+    if (passwordUpdated) {
+      await Session.deleteMany({ user: user._id });
     }
 
     return res.status(200).json({
@@ -98,6 +113,8 @@ const deleteUser = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
+    await Session.deleteMany({ user: user._id });
 
     return res.status(200).json({
       message: "User deleted successfully",

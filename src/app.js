@@ -1,4 +1,5 @@
 const express = require("express");
+const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
 const { notFound, errorHandler } = require("./middleware/error.middleware");
 
@@ -15,6 +16,9 @@ app.get("/", (req, res) => {
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
 // User CRUD routes
 app.use("/api/users", userRoutes);

@@ -1,4 +1,12 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
+
+const SALT_ROUNDS = 10;
+
+const stripPassword = (_doc, ret) => {
+  delete ret.password;
+  return ret;
+};
 
 const userSchema = new mongoose.Schema(
   {
@@ -23,11 +31,40 @@ const userSchema = new mongoose.Schema(
       min: [0, "Age cannot be negative"],
       max: [150, "Age cannot exceed 150"],
     },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      minlength: [6, "Password must be at least 6 characters"],
+      validate: {
+        validator: (value) =>
+          typeof value === "string" && Buffer.byteLength(value, "utf8") <= 72,
+        message: "Password cannot exceed 72 bytes",
+      },
+      select: false,
+    },
   },
   {
     timestamps: true,
+    toJSON: { transform: stripPassword },
+    toObject: { transform: stripPassword },
   }
 );
+
+// Hash password before saving whenever it is created or changed
+userSchema.pre("save", async function () {
+  if (!this.isModified("password") || !this.password) {
+    return;
+  }
+  this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
+});
+
+// Verify a plain-text password against the stored bcrypt hash
+userSchema.methods.comparePassword = async function (candidatePassword) {
+  if (!this.password || typeof candidatePassword !== "string") {
+    return false;
+  }
+  return bcrypt.compare(candidatePassword, this.password);
+};
 
 const User = mongoose.model("User", userSchema);
 
