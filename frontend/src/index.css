@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    margin: 0;
+  }
+}
+
+/* Accessible visually-hidden utility (e.g. live announcement regions) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Validate inputs only after user interaction or failed submission */
+.field-error-msg {
+  display: none;
+}
+
+input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+input:is(:user-invalid, .user-invalid-fallback):focus {
+  outline-color: #dc2626;
+  border-color: #dc2626;
+}
+
+input:is(:user-invalid, .user-invalid-fallback) ~ .field-error-msg,
+.field-group:has(input:is(:user-invalid, .user-invalid-fallback)) .field-error-msg {
+  display: flex;
+}
+
+input:is(:user-valid, .user-valid-fallback):not([data-skip-valid="true"]) {
+  border-color: #16a34a;
+}
+
+.field-group:has(input:is(:user-invalid, .user-invalid-fallback)) .field-rules {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+/* Native modal dialog scrolling containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(28rem, calc(100vw - 2rem));
+  width: 100%;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+/* Responsive data table container with sticky headers and mobile card layout */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(620px, 75vh);
+  container-type: inline-size;
+}
+
+.responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.responsive-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.responsive-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: #ffffff;
+}
+
+.responsive-table tbody tr:hover th,
+.responsive-table tbody tr:hover td {
+  background-color: #f8fafc;
+}
+
+@container (width < 680px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #ffffff;
+  }
+
+  .responsive-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background-color: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+  }
+
+  .responsive-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .responsive-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .responsive-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .responsive-table tbody td[data-label="Actions"] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .responsive-table tbody td[data-label="Actions"]::before {
+    margin-inline-end: auto;
+  }
+}

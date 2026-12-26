@@ -88,6 +88,16 @@ const updateUser = async (req, res, next) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    if (
+      updates.role !== undefined &&
+      user._id.equals(req.user._id) &&
+      updates.role !== "admin"
+    ) {
+      return res.status(400).json({
+        message: "You cannot remove your own admin role",
+      });
+    }
+
     const passwordUpdated = updates.password !== undefined;
     Object.assign(user, updates);
     await user.save();
@@ -108,6 +118,12 @@ const updateUser = async (req, res, next) => {
 // DELETE /api/users/:id - Delete a user by ID
 const deleteUser = async (req, res, next) => {
   try {
+    if (req.params.id === req.user._id.toString()) {
+      return res.status(400).json({
+        message: "You cannot delete your own account while signed in",
+      });
+    }
+
     const user = await User.findByIdAndDelete(req.params.id);
 
     if (!user) {

@@ -41,6 +41,24 @@ const requireAuth = async (req, res, next) => {
   }
 };
 
+// Restrict access to specific user roles (must run after requireAuth)
+const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      message: "Authentication required",
+    });
+  }
+
+  if (!allowedRoles.includes(req.user.role)) {
+    return res.status(403).json({
+      message: "Forbidden: admin access required",
+    });
+  }
+
+  return next();
+};
+
 module.exports = {
   requireAuth,
+  requireRole,
 };

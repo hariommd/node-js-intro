@@ -25,11 +25,23 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Multer upload errors (e.g. file exceeds < 1 MB limit)
+  if (err.name === "MulterError") {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({
+        message: "PDF file must be strictly less than 1 MB.",
+      });
+    }
+    return res.status(400).json({
+      message: err.message || "Invalid file upload.",
+    });
+  }
+
   // Duplicate unique field (e.g. email already exists)
   if (err.code === 11000) {
     const field = Object.keys(err.keyPattern || {})[0] || "field";
     return res.status(409).json({
-      message: `A user with that ${field} already exists`,
+      message: `A record with that ${field} already exists`,
     });
   }
 

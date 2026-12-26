@@ -18,9 +18,31 @@ const sessionSchema = new mongoose.Schema(
       required: true,
       index: { expires: 0 }, // MongoDB TTL index removes expired sessions
     },
+    userAgent: {
+      type: String,
+      default: "",
+      maxlength: 300,
+    },
+    ipAddress: {
+      type: String,
+      default: "",
+      maxlength: 100,
+    },
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.tokenHash;
+        return ret;
+      },
+    },
+    toObject: {
+      transform: (_doc, ret) => {
+        delete ret.tokenHash;
+        return ret;
+      },
+    },
   }
 );
 

@@ -31,6 +31,15 @@ const userSchema = new mongoose.Schema(
       min: [0, "Age cannot be negative"],
       max: [150, "Age cannot exceed 150"],
     },
+    role: {
+      type: String,
+      enum: {
+        values: ["user", "admin"],
+        message: "Role must be either user or admin",
+      },
+      default: "user",
+      index: true,
+    },
     password: {
       type: String,
       required: [true, "Password is required"],

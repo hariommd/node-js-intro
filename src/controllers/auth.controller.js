@@ -8,14 +8,21 @@ const {
 
 const REGISTER_FIELDS = ["name", "email", "age", "password"];
 
-const createSessionForUser = async (userId) => {
+const createSessionForUser = async (userId, req) => {
   const token = generateToken();
   const expiresAt = getSessionExpiryDate();
+  const userAgent =
+    typeof req?.get === "function"
+      ? (req.get("user-agent") || "").slice(0, 300)
+      : "";
+  const ipAddress = typeof req?.ip === "string" ? req.ip.slice(0, 100) : "";
 
   await Session.create({
     user: userId,
     tokenHash: hashToken(token),
     expiresAt,
+    userAgent,
+    ipAddress,
   });
 
   return { token, expiresAt };
@@ -40,7 +47,7 @@ const register = async (req, res, next) => {
     }
 
     const user = await User.create(userData);
-    const { token, expiresAt } = await createSessionForUser(user._id);
+    const { token, expiresAt } = await createSessionForUser(user._id, req);
 
     return res.status(201).json({
       message: "User registered successfully",
@@ -77,7 +84,7 @@ const login = async (req, res, next) => {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    const { token, expiresAt } = await createSessionForUser(user._id);
+    const { token, expiresAt } = await createSessionForUser(user._id, req);
 
     return res.status(200).json({
       message: "Login successful",
@@ -100,9 +107,16 @@ const logout = async (req, res, next) => {
   }
 };
 
-// GET /api/auth/me - Return the authenticated user
+// GET /api/auth/me - Return the authenticated user and current session info
 const getCurrentUser = async (req, res) => {
-  return res.status(200).json({ data: req.user });
+  return res.status(200).json({
+    data: req.user,
+    session: {
+      id: req.session._id,
+      createdAt: req.session.createdAt,
+      expiresAt: req.session.expiresAt,
+    },
+  });
 };
 
 module.exports = {
